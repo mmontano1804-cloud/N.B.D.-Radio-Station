@@ -1,0 +1,395 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>N.B.D. | Underground Radio</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --red: #d92332;
+    --black: #090909;
+    --panel: #111111;
+    --white: #eeeeee;
+    --gray: #777777;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--black);
+    background-image: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 3px,
+        rgba(255,255,255,0.015) 4px
+    );
+    color: var(--white);
+    font-family: "Courier New", monospace;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+}
+
+.station {
+    width: 100%;
+    max-width: 560px;
+    background: var(--panel);
+    border: 1px solid #333;
+    border-top: 4px solid var(--red);
+    padding: 30px;
+    text-align: center;
+    box-shadow: 0 0 50px rgba(0,0,0,0.7);
+}
+
+.header {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--gray);
+    border-bottom: 1px solid #333;
+    padding-bottom: 20px;
+}
+
+h1 {
+    font-family: Impact, "Arial Black", sans-serif;
+    font-size: clamp(65px, 16vw, 110px);
+    letter-spacing: 8px;
+    margin: 25px 0 0;
+    line-height: 1;
+}
+
+.subtitle {
+    color: var(--red);
+    font-weight: bold;
+    font-size: 13px;
+    letter-spacing: 5px;
+    margin: 15px 0;
+}
+
+.visualizer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    height: 100px;
+    margin: 20px 0;
+    overflow: hidden;
+}
+
+.bar {
+    width: 6px;
+    height: var(--height);
+    background: var(--red);
+    opacity: 0.4;
+    transform-origin: center;
+}
+
+.live .bar {
+    opacity: 1;
+    animation: wave 0.8s ease-in-out infinite alternate;
+    animation-delay: var(--delay);
+}
+
+@keyframes wave {
+    from {
+        transform: scaleY(0.25);
+    }
+    to {
+        transform: scaleY(1);
+    }
+}
+
+.status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-bottom: 25px;
+}
+
+.indicator {
+    width: 9px;
+    height: 9px;
+    background: #666;
+    border-radius: 50%;
+}
+
+.indicator.active {
+    background: var(--red);
+    box-shadow: 0 0 12px var(--red);
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    50% {
+        opacity: 0.35;
+    }
+}
+
+button {
+    width: 100%;
+    padding: 18px;
+    margin-bottom: 12px;
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 15px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.listen {
+    background: var(--red);
+    color: white;
+    border: 1px solid var(--red);
+}
+
+.listen:hover {
+    background: #ff3444;
+}
+
+.disconnect {
+    background: transparent;
+    color: var(--white);
+    border: 1px solid #444;
+}
+
+.disconnect:hover {
+    border-color: var(--red);
+    color: var(--red);
+}
+
+.volume {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 22px 0;
+    font-size: 11px;
+    color: #aaa;
+}
+
+input[type="range"] {
+    flex: 1;
+    min-width: 0;
+    accent-color: var(--red);
+    cursor: pointer;
+}
+
+.direct {
+    color: var(--gray);
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-decoration: none;
+}
+
+.direct:hover {
+    color: var(--red);
+}
+
+.footer {
+    border-top: 1px solid #333;
+    margin-top: 30px;
+    padding-top: 20px;
+    font-size: 10px;
+    line-height: 2;
+    letter-spacing: 2px;
+    color: var(--gray);
+}
+
+.footer strong {
+    color: #aaa;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bar, .indicator {
+        animation: none !important;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<main class="station">
+
+    <div class="header">
+        INDEPENDENT BROADCAST SYSTEM
+    </div>
+
+    <h1>N.B.D.</h1>
+
+    <div class="subtitle">
+        UNDERGROUND RADIO
+    </div>
+
+    <div class="visualizer" id="visualizer"></div>
+
+    <div class="status" aria-live="polite">
+        <span class="indicator" id="indicator"></span>
+        <span id="status">STANDBY</span>
+    </div>
+
+    <button class="listen" onclick="listenLive()">
+        &#9654; LISTEN LIVE
+    </button>
+
+    <button class="disconnect" onclick="disconnectRadio()">
+        &#9632; DISCONNECT
+    </button>
+
+    <div class="volume">
+        <span>VOL</span>
+
+        <input
+            type="range"
+            id="volume"
+            min="0"
+            max="100"
+            value="75"
+            aria-label="Volume"
+        >
+
+        <span id="volumeValue">75%</span>
+    </div>
+
+    <audio id="player" preload="none"></audio>
+
+    <a
+        class="direct"
+        id="directStream"
+        target="_blank"
+        rel="noopener noreferrer"
+    >
+        OPEN DIRECT STREAM
+    </a>
+
+    <div class="footer">
+        <strong>POWERED BY HERMES CYBERDECK</strong>
+        <br>
+        NO FREQUENCY. NO BORDERS.
+        <br>
+        N.B.D. // EST. 2026
+    </div>
+
+</main>
+
+<script>
+
+const STREAM =
+    "https://ecology-festivity-splendor.ngrok-free.dev/hermes.mp3";
+
+const player = document.getElementById("player");
+const statusText = document.getElementById("status");
+const indicator = document.getElementById("indicator");
+const visualizer = document.getElementById("visualizer");
+const volume = document.getElementById("volume");
+const volumeValue = document.getElementById("volumeValue");
+
+let listening = false;
+
+document.getElementById("directStream").href = STREAM;
+
+player.volume = 0.75;
+
+for (let i = 0; i < 30; i++) {
+    const bar = document.createElement("div");
+
+    bar.className = "bar";
+
+    bar.style.setProperty(
+        "--height",
+        (10 + Math.random() * 75) + "px"
+    );
+
+    bar.style.setProperty(
+        "--delay",
+        (Math.random() * -0.8) + "s"
+    );
+
+    visualizer.appendChild(bar);
+}
+
+function setStatus(message, active = false) {
+    statusText.textContent = message;
+
+    indicator.classList.toggle("active", active);
+    visualizer.classList.toggle("live", active);
+}
+
+function listenLive() {
+
+    if (listening) return;
+
+    listening = true;
+
+    setStatus("CONNECTING...");
+
+    player.src = STREAM;
+
+    player.play().catch(() => {
+        if (!listening) return;
+
+        listening = false;
+
+        setStatus("CONNECTION FAILED");
+    });
+}
+
+function disconnectRadio() {
+
+    listening = false;
+
+    player.pause();
+
+    player.removeAttribute("src");
+
+    player.load();
+
+    setStatus("DISCONNECTED");
+}
+
+player.addEventListener("playing", () => {
+    if (listening) {
+        setStatus("ON AIR — LIVE", true);
+    }
+});
+
+player.addEventListener("waiting", () => {
+    if (listening) {
+        setStatus("BUFFERING...");
+    }
+});
+
+player.addEventListener("error", () => {
+    if (listening) {
+        listening = false;
+        setStatus("STATION UNAVAILABLE");
+    }
+});
+
+player.addEventListener("ended", () => {
+    listening = false;
+    setStatus("BROADCAST ENDED");
+});
+
+volume.addEventListener("input", () => {
+    player.volume = volume.value / 100;
+
+    volumeValue.textContent = volume.value + "%";
+});
+
+</script>
+
+</body>
+</html>
