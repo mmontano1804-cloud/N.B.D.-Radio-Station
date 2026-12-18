@@ -395,6 +395,56 @@ let audioContext, analyser, source, bins, peaks;
 let frame = 0;
 let lastFrame = 0;
 
+/* NOW PLAYING METADATA */
+const METADATA_URL = new URL("/now-playing.json", STREAM).href;
+let metadataTimer = null;
+let metadataRequest = null;
+let metadataGeneration = 0;
+
+function stopMetadata() {
+    metadataGeneration++;
+    clearTimeout(metadataTimer);
+    metadataTimer = null;
+    if (metadataRequest) metadataRequest.abort();
+    metadataRequest = null;
+    songTitle.textContent = "—";
+    artistName.textContent = "—";
+}
+
+function startMetadata() {
+    if (metadataTimer !== null || metadataRequest) return;
+    const generation = ++metadataGeneration;
+    async function refresh() {
+        metadataTimer = null;
+        if (!listening || generation !== metadataGeneration) return;
+        const controller = new AbortController();
+        metadataRequest = controller;
+        const timeout = setTimeout(() => controller.abort(), 8000);
+        try {
+            const response = await fetch(METADATA_URL, {
+                cache: "no-store", signal: controller.signal
+            });
+            if (!response.ok) throw new Error("Metadata unavailable");
+            const data = await response.json();
+            if (!listening || generation !== metadataGeneration) return;
+            songTitle.textContent = data.online === true && typeof data.title === "string" ? data.title || "—" : "—";
+            artistName.textContent = data.online === true && typeof data.artist === "string" ? data.artist || "—" : "—";
+        } catch (error) {
+            if (listening && generation === metadataGeneration) {
+                songTitle.textContent = "—";
+                artistName.textContent = "—";
+            }
+        } finally {
+            clearTimeout(timeout);
+            if (generation === metadataGeneration) {
+                metadataRequest = null;
+                if (listening) metadataTimer = setTimeout(refresh, 2000);
+            }
+        }
+    }
+    refresh();
+}
+
 function prepareAnalyzer() {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return;
@@ -617,6 +667,7 @@ function listenLive() {
         if (!listening || currentSession !== session) return;
 
         listening = false;
+        stopMetadata();
 
         stopSpectrum();
         setStatus("CONNECTION FAILED");
@@ -632,6 +683,7 @@ function disconnectRadio() {
     session++;
 
     listening = false;
+    stopMetadata();
 
     player.pause();
 
@@ -656,6 +708,7 @@ player.addEventListener("playing", () => {
 
         setStatus("ON AIR", true);
         startSpectrum();
+        startMetadata();
 
     }
 
@@ -677,6 +730,7 @@ player.addEventListener("error", () => {
     if (listening) {
 
         listening = false;
+        stopMetadata();
 
         setStatus("STATION UNAVAILABLE");
 
@@ -689,6 +743,7 @@ player.addEventListener("error", () => {
 player.addEventListener("ended", () => {
 
     listening = false;
+        stopMetadata();
 
     setStatus("BROADCAST ENDED");
 
