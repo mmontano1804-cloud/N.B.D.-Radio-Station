@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -362,7 +361,7 @@ input[type="range"] {
         N.B.D. Radio | Powered by HERMES Cyberdeck
     </div>
 
-    <audio id="player" preload="none"></audio>
+    <audio id="player" preload="none" crossorigin="anonymous"></audio>
 
 </main>
 
@@ -392,6 +391,87 @@ const ctx = canvas.getContext("2d");
 
 let listening = false;
 let session = 0;
+let audioContext, analyser, source, bins, peaks;
+let frame = 0;
+let lastFrame = 0;
+
+function prepareAnalyzer() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!audioContext) audioContext = new AudioContextClass();
+    if (!analyser) {
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 4096;
+        analyser.smoothingTimeConstant = 0.35;
+        bins = new Float32Array(analyser.frequencyBinCount);
+        peaks = new Float32Array(bins.length);
+        peaks.fill(-100);
+        source = audioContext.createMediaElementSource(player);
+        source.connect(analyser);
+        analyser.connect(audioContext.destination);
+    }
+    return audioContext.resume();
+}
+
+function stopSpectrum() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    lastFrame = 0;
+    if (peaks) peaks.fill(-100);
+    drawGrid();
+}
+
+function drawSpectrum(now) {
+    frame = 0;
+    if (!listening || player.paused || !analyser) return;
+    const dt = lastFrame ? Math.min((now - lastFrame) / 1000, 0.1) : 0;
+    lastFrame = now;
+    analyser.getFloatFrequencyData(bins);
+    for (let i = 0; i < bins.length; i++) {
+        const db = Number.isFinite(bins[i]) ? Math.max(-100, bins[i]) : -100;
+        peaks[i] = Math.max(db, peaks[i] - 18 * dt, -100);
+    }
+    drawGrid();
+    const left = 42, right = canvas.clientWidth - 16;
+    const top = 22, bottom = canvas.clientHeight - 8;
+    const maxHz = Math.min(20000, audioContext.sampleRate / 2);
+    const count = Math.min(bins.length - 1, Math.floor(maxHz * analyser.fftSize / audioContext.sampleRate));
+    if (right > left && bottom > top && count > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(left, top, right - left, bottom - top);
+        ctx.clip();
+        function trace(values) {
+            ctx.beginPath();
+            for (let i = 0; i <= count; i++) {
+                const x = left + (i * audioContext.sampleRate / analyser.fftSize / maxHz) * (right - left);
+                const db = Number.isFinite(values[i]) ? Math.max(-100, Math.min(0, values[i])) : -100;
+                const y = top + (-db / 100) * (bottom - top);
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+        }
+        trace(bins);
+        ctx.lineTo(right, bottom);
+        ctx.lineTo(left, bottom);
+        ctx.closePath();
+        ctx.fillStyle = "rgba(255, 128, 0, 0.20)";
+        ctx.fill();
+        trace(peaks);
+        ctx.strokeStyle = "#a34cff";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        trace(bins);
+        ctx.strokeStyle = "#ff8000";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+    }
+    frame = requestAnimationFrame(drawSpectrum);
+}
+
+function startSpectrum() {
+    if (analyser && !frame) frame = requestAnimationFrame(drawSpectrum);
+}
 
 document.getElementById("directStream").href = STREAM;
 
@@ -449,7 +529,7 @@ function drawGrid() {
     for (let i = 0; i <= divisions; i++) {
 
         const x = left + (i / divisions) * graphWidth;
-        const frequency = (i / divisions) * 20;
+        const frequency = (i / divisions) * (audioContext ? Math.min(20000, audioContext.sampleRate / 2) / 1000 : 20);
 
         ctx.strokeStyle = "#505050";
 
@@ -462,7 +542,7 @@ function drawGrid() {
         ctx.textAlign = "center";
 
         ctx.fillText(
-            frequency === 0 ? "0" : frequency + "k",
+            frequency === 0 ? "0" : Number(frequency.toFixed(1)) + "k",
             x,
             13
         );
@@ -523,6 +603,13 @@ function listenLive() {
 
     setStatus("CONNECTING...");
 
+    try {
+        const ready = prepareAnalyzer();
+        if (ready) ready.catch(error => console.warn("Audio context:", error));
+    } catch (error) {
+        console.warn("Analyzer setup:", error);
+    }
+
     player.src = STREAM;
 
     player.play().catch(() => {
@@ -531,6 +618,7 @@ function listenLive() {
 
         listening = false;
 
+        stopSpectrum();
         setStatus("CONNECTION FAILED");
 
     });
@@ -554,7 +642,7 @@ function disconnectRadio() {
     songTitle.textContent = "—";
     artistName.textContent = "—";
 
-    drawGrid();
+    stopSpectrum();
 
     setStatus("OFF AIR");
 
@@ -567,6 +655,7 @@ player.addEventListener("playing", () => {
     if (listening) {
 
         setStatus("ON AIR", true);
+        startSpectrum();
 
     }
 
@@ -576,6 +665,7 @@ player.addEventListener("waiting", () => {
 
     if (listening) {
 
+        stopSpectrum();
         setStatus("BUFFERING...");
 
     }
@@ -590,7 +680,7 @@ player.addEventListener("error", () => {
 
         setStatus("STATION UNAVAILABLE");
 
-        drawGrid();
+        stopSpectrum();
 
     }
 
@@ -602,7 +692,7 @@ player.addEventListener("ended", () => {
 
     setStatus("BROADCAST ENDED");
 
-    drawGrid();
+    stopSpectrum();
 
 });
 
