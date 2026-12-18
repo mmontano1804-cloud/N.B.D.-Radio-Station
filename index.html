@@ -35,24 +35,31 @@ body {
     flex-direction: column;
 }
 
-/* ORIGINAL LOGO */
+/* ORIGINAL N.B.D. LOGO */
 
 .logo-container {
+    position: relative;
     flex: 1;
     min-height: 220px;
+    height: 52vh;
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 30px;
+    padding: 0;
     background: #000000;
+    overflow: hidden;
 }
 
 .logo {
+    position: absolute;
     display: block;
     width: 85%;
-    max-width: 1100px;
-    max-height: 48vh;
+    height: 100%;
     object-fit: contain;
+    transform: scale(3.5);
+    transform-origin: center;
+    user-select: none;
+    pointer-events: none;
 }
 
 /* SPECTRUM ANALYZER */
@@ -188,13 +195,16 @@ input[type="range"] {
 @media (max-width: 600px) {
 
     .logo-container {
+        flex: 1;
         min-height: 180px;
-        padding: 15px;
+        height: 40vh;
+        padding: 0;
     }
 
     .logo {
         width: 95%;
-        max-height: 40vh;
+        height: 100%;
+        transform: scale(2.8);
     }
 
     .spectrum-container {
@@ -239,11 +249,13 @@ input[type="range"] {
 
     .logo-container {
         min-height: 100px;
-        padding: 10px;
+        height: 35vh;
     }
 
     .logo {
-        max-height: 30vh;
+        width: 90%;
+        height: 100%;
+        transform: scale(3);
     }
 
     .spectrum-container {
@@ -391,7 +403,7 @@ function drawGrid() {
     ctx.fillRect(0, 0, width, height);
 
     const left = 42;
-    const right = width - 10;
+    const right = width - 16;
     const top = 22;
     const bottom = height - 8;
 
