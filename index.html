@@ -273,6 +273,19 @@ input[type="range"] {
 
 }
 
+/* N.B.D. tagline */
+.logo-container { flex-direction: column; gap: 8px; }
+.logo-container .logo { flex: 0 1 auto; min-height: 0; max-height: 34vh; }
+.tagline { display: block; width: 68vw; max-width: 1020px; height: auto; max-height: 7vh; object-fit: contain; flex: 0 0 auto; }
+@media (max-width: 600px) {
+    .logo-container .logo { max-height: 29vh; }
+    .tagline { width: 82vw; max-height: 6vh; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+    .logo-container { gap: 3px; }
+    .logo-container .logo { max-height: 22vh; }
+    .tagline { max-height: 5vh; }
+}
 </style>
 
 </head>
@@ -288,6 +301,7 @@ input[type="range"] {
             class="logo"
             alt="N.B.D."
         >
+        <img src="./nbd-tagline.webp" class="tagline" alt="New Beat Dropz Every Friday at 4">
 
     </div>
 
