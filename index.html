@@ -2,10 +2,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>N.B.D. | Underground Radio</title>
+<title>N.B.D. Radio</title>
 
 <style>
 
@@ -13,322 +14,489 @@
     box-sizing: border-box;
 }
 
-:root {
-    --red: #d92332;
-    --black: #090909;
-    --panel: #111111;
-    --white: #eeeeee;
-    --gray: #777777;
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
 }
 
 body {
-    margin: 0;
-    min-height: 100vh;
-    background: var(--black);
-    background-image: repeating-linear-gradient(
-        0deg,
-        transparent,
-        transparent 3px,
-        rgba(255,255,255,0.015) 4px
-    );
-    color: var(--white);
-    font-family: "Courier New", monospace;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 24px;
+    background: #000000;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
 }
 
 .station {
     width: 100%;
-    max-width: 560px;
-    background: var(--panel);
-    border: 1px solid #333;
-    border-top: 4px solid var(--red);
-    padding: 30px;
-    text-align: center;
-    box-shadow: 0 0 50px rgba(0,0,0,0.7);
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
 }
 
-.header {
-    font-size: 10px;
-    letter-spacing: 3px;
-    color: var(--gray);
-    border-bottom: 1px solid #333;
-    padding-bottom: 20px;
-}
+/* ORIGINAL LOGO */
 
-h1 {
-    font-family: Impact, "Arial Black", sans-serif;
-    font-size: clamp(65px, 16vw, 110px);
-    letter-spacing: 8px;
-    margin: 25px 0 0;
-    line-height: 1;
-}
-
-.subtitle {
-    color: var(--red);
-    font-weight: bold;
-    font-size: 13px;
-    letter-spacing: 5px;
-    margin: 15px 0;
-}
-
-.visualizer {
+.logo-container {
+    flex: 1;
+    min-height: 220px;
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 5px;
-    height: 100px;
-    margin: 20px 0;
+    padding: 30px;
+    background: #000000;
+}
+
+.logo {
+    display: block;
+    width: 85%;
+    max-width: 1100px;
+    max-height: 48vh;
+    object-fit: contain;
+}
+
+/* SPECTRUM ANALYZER */
+
+.spectrum-container {
+    position: relative;
+    width: 100%;
+    height: 32vh;
+    min-height: 180px;
+    background: #202020;
+    border-top: 1px solid #777777;
+    border-bottom: 1px solid #777777;
     overflow: hidden;
 }
 
-.bar {
-    width: 6px;
-    height: var(--height);
-    background: var(--red);
-    opacity: 0.4;
-    transform-origin: center;
+#spectrum {
+    display: block;
+    width: 100%;
+    height: 100%;
 }
 
-.live .bar {
-    opacity: 1;
-    animation: wave 0.8s ease-in-out infinite alternate;
-    animation-delay: var(--delay);
+/* CURRENT SONG INFORMATION */
+
+.track-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    background: #c0c0c0;
+    color: #000000;
+    padding: 8px 12px;
+    border-top: 1px solid #eeeeee;
+    border-bottom: 1px solid #808080;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    font-weight: normal;
 }
 
-@keyframes wave {
-    from {
-        transform: scaleY(0.25);
-    }
-    to {
-        transform: scaleY(1);
-    }
+.track-field {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
-.status {
+/* CLASSIC SOFTWARE CONTROLS */
+
+.controls {
     display: flex;
     align-items: center;
-    justify-content: center;
+    flex-wrap: wrap;
     gap: 10px;
-    font-size: 12px;
-    letter-spacing: 2px;
-    margin-bottom: 25px;
-}
-
-.indicator {
-    width: 9px;
-    height: 9px;
-    background: #666;
-    border-radius: 50%;
-}
-
-.indicator.active {
-    background: var(--red);
-    box-shadow: 0 0 12px var(--red);
-    animation: pulse 1.5s infinite;
-}
-
-@keyframes pulse {
-    50% {
-        opacity: 0.35;
-    }
+    padding: 8px 12px;
+    background: #c0c0c0;
+    color: #000000;
+    border-bottom: 1px solid #808080;
 }
 
 button {
-    width: 100%;
-    padding: 18px;
-    margin-bottom: 12px;
-    font-family: inherit;
-    font-weight: bold;
-    font-size: 15px;
-    letter-spacing: 3px;
+    background: #c0c0c0;
+    color: #000000;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    padding: 7px 14px;
+    border: 2px solid;
+    border-color: #ffffff #555555 #555555 #ffffff;
+    border-radius: 0;
     cursor: pointer;
-    transition: 0.2s;
 }
 
-.listen {
-    background: var(--red);
-    color: white;
-    border: 1px solid var(--red);
+button:active {
+    border-color: #555555 #ffffff #ffffff #555555;
 }
 
-.listen:hover {
-    background: #ff3444;
+button:disabled {
+    color: #777777;
+    cursor: default;
 }
 
-.disconnect {
-    background: transparent;
-    color: var(--white);
-    border: 1px solid #444;
-}
-
-.disconnect:hover {
-    border-color: var(--red);
-    color: var(--red);
-}
-
-.volume {
+.volume-control {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin: 22px 0;
-    font-size: 11px;
-    color: #aaa;
+    gap: 8px;
+    margin-left: auto;
+    font-size: 12px;
 }
 
 input[type="range"] {
-    flex: 1;
-    min-width: 0;
-    accent-color: var(--red);
+    width: 120px;
+    accent-color: #555555;
     cursor: pointer;
 }
 
-.direct {
-    color: var(--gray);
-    font-size: 10px;
-    letter-spacing: 2px;
-    text-decoration: none;
+/* STATUS BAR */
+
+.status-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: #c0c0c0;
+    color: #000000;
+    padding: 6px 12px;
+    font-size: 11px;
+    border-top: 1px solid #ffffff;
 }
 
-.direct:hover {
-    color: var(--red);
+.indicator {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    background: #777777;
+    border: 1px solid #444444;
+}
+
+.indicator.active {
+    background: #008000;
+}
+
+.direct-stream {
+    color: #000000;
+    margin-left: auto;
+    font-size: 11px;
 }
 
 .footer {
-    border-top: 1px solid #333;
-    margin-top: 30px;
-    padding-top: 20px;
+    background: #000000;
+    color: #777777;
+    text-align: center;
     font-size: 10px;
-    line-height: 2;
-    letter-spacing: 2px;
-    color: var(--gray);
+    padding: 10px;
 }
 
-.footer strong {
-    color: #aaa;
-}
+/* CELLPHONE LAYOUT */
 
-@media (prefers-reduced-motion: reduce) {
-    .bar, .indicator {
-        animation: none !important;
+@media (max-width: 600px) {
+
+    .logo-container {
+        min-height: 180px;
+        padding: 15px;
     }
+
+    .logo {
+        width: 95%;
+        max-height: 40vh;
+    }
+
+    .spectrum-container {
+        height: 30vh;
+        min-height: 180px;
+    }
+
+    .track-info {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        font-size: 12px;
+    }
+
+    .controls {
+        gap: 8px;
+    }
+
+    button {
+        flex: 1;
+        min-height: 38px;
+    }
+
+    .volume-control {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    input[type="range"] {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .status-bar {
+        font-size: 10px;
+    }
+
+}
+
+/* LANDSCAPE CELLPHONE */
+
+@media (orientation: landscape) and (max-height: 500px) {
+
+    .logo-container {
+        min-height: 100px;
+        padding: 10px;
+    }
+
+    .logo {
+        max-height: 30vh;
+    }
+
+    .spectrum-container {
+        min-height: 110px;
+        height: 30vh;
+    }
+
 }
 
 </style>
+
 </head>
 
 <body>
 
 <main class="station">
 
-    <div class="header">
-        INDEPENDENT BROADCAST SYSTEM
-    </div>
+    <div class="logo-container">
 
-    <h1>N.B.D.</h1>
-
-    <div class="subtitle">
-        UNDERGROUND RADIO
-    </div>
-
-    <div class="visualizer" id="visualizer"></div>
-
-    <div class="status" aria-live="polite">
-        <span class="indicator" id="indicator"></span>
-        <span id="status">STANDBY</span>
-    </div>
-
-    <button class="listen" onclick="listenLive()">
-        &#9654; LISTEN LIVE
-    </button>
-
-    <button class="disconnect" onclick="disconnectRadio()">
-        &#9632; DISCONNECT
-    </button>
-
-    <div class="volume">
-        <span>VOL</span>
-
-        <input
-            type="range"
-            id="volume"
-            min="0"
-            max="100"
-            value="75"
-            aria-label="Volume"
+        <img
+            src="./N.B.D..png"
+            class="logo"
+            alt="N.B.D."
         >
 
-        <span id="volumeValue">75%</span>
+    </div>
+
+    <div class="spectrum-container">
+
+        <canvas id="spectrum"></canvas>
+
+    </div>
+
+    <div class="track-info">
+
+        <div class="track-field">
+            Currently playing:
+            <span id="songTitle">—</span>
+        </div>
+
+        <div class="track-field">
+            By:
+            <span id="artistName">—</span>
+        </div>
+
+    </div>
+
+    <div class="controls">
+
+        <button id="listenButton" onclick="listenLive()">
+            &#9654; Listen Live
+        </button>
+
+        <button id="disconnectButton" onclick="disconnectRadio()" disabled>
+            &#9632; Disconnect
+        </button>
+
+        <div class="volume-control">
+
+            <span>Volume:</span>
+
+            <input
+                type="range"
+                id="volume"
+                min="0"
+                max="100"
+                value="75"
+                aria-label="Volume"
+            >
+
+            <span id="volumeValue">75%</span>
+
+        </div>
+
+    </div>
+
+    <div class="status-bar">
+
+        <span class="indicator" id="indicator"></span>
+
+        <span id="status" aria-live="polite">OFF AIR</span>
+
+        <a
+            class="direct-stream"
+            id="directStream"
+            target="_blank"
+            rel="noopener noreferrer"
+        >
+            Open direct stream
+        </a>
+
+    </div>
+
+    <div class="footer">
+        N.B.D. Radio | Powered by HERMES Cyberdeck
     </div>
 
     <audio id="player" preload="none"></audio>
-
-    <a
-        class="direct"
-        id="directStream"
-        target="_blank"
-        rel="noopener noreferrer"
-    >
-        OPEN DIRECT STREAM
-    </a>
-
-    <div class="footer">
-        <strong>POWERED BY HERMES CYBERDECK</strong>
-        <br>
-        NO FREQUENCY. NO BORDERS.
-        <br>
-        N.B.D. // EST. 2026
-    </div>
 
 </main>
 
 <script>
 
+/* STREAM ADDRESS — AUTOMATICALLY UPDATED BY HERMES */
+
 const STREAM = "https://presenting-tab-lenders-mathematical.trycloudflare.com/hermes.mp3";
+
+/* ELEMENTS */
 
 const player = document.getElementById("player");
 const statusText = document.getElementById("status");
 const indicator = document.getElementById("indicator");
-const visualizer = document.getElementById("visualizer");
+
 const volume = document.getElementById("volume");
 const volumeValue = document.getElementById("volumeValue");
 
+const listenButton = document.getElementById("listenButton");
+const disconnectButton = document.getElementById("disconnectButton");
+
+const songTitle = document.getElementById("songTitle");
+const artistName = document.getElementById("artistName");
+
+const canvas = document.getElementById("spectrum");
+const ctx = canvas.getContext("2d");
+
 let listening = false;
+let session = 0;
 
 document.getElementById("directStream").href = STREAM;
 
 player.volume = 0.75;
 
-for (let i = 0; i < 30; i++) {
-    const bar = document.createElement("div");
+/* SPECTRUM GRID */
 
-    bar.className = "bar";
+function drawGrid() {
 
-    bar.style.setProperty(
-        "--height",
-        (10 + Math.random() * 75) + "px"
-    );
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
 
-    bar.style.setProperty(
-        "--delay",
-        (Math.random() * -0.8) + "s"
-    );
+    if (!width || !height) return;
 
-    visualizer.appendChild(bar);
+    ctx.clearRect(0, 0, width, height);
+
+    ctx.fillStyle = "#202020";
+    ctx.fillRect(0, 0, width, height);
+
+    const left = 42;
+    const right = width - 10;
+    const top = 22;
+    const bottom = height - 8;
+
+    const graphWidth = right - left;
+    const graphHeight = bottom - top;
+
+    ctx.font = "10px Arial";
+    ctx.lineWidth = 0.5;
+
+    /* Horizontal decibel grid */
+
+    for (let db = 0; db >= -100; db -= 10) {
+
+        const y = top + (-db / 100) * graphHeight;
+
+        ctx.strokeStyle = "#505050";
+
+        ctx.beginPath();
+        ctx.moveTo(left, y);
+        ctx.lineTo(right, y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#aaaaaa";
+        ctx.textAlign = "right";
+
+        ctx.fillText(db, left - 5, y + 3);
+
+    }
+
+    /* Vertical frequency grid */
+
+    const divisions = width < 600 ? 5 : 10;
+
+    for (let i = 0; i <= divisions; i++) {
+
+        const x = left + (i / divisions) * graphWidth;
+        const frequency = (i / divisions) * 20;
+
+        ctx.strokeStyle = "#505050";
+
+        ctx.beginPath();
+        ctx.moveTo(x, top);
+        ctx.lineTo(x, bottom);
+        ctx.stroke();
+
+        ctx.fillStyle = "#aaaaaa";
+        ctx.textAlign = "center";
+
+        ctx.fillText(
+            frequency === 0 ? "0" : frequency + "k",
+            x,
+            13
+        );
+
+    }
+
+    ctx.fillStyle = "#aaaaaa";
+    ctx.textAlign = "left";
+    ctx.fillText("dB", 5, 13);
+
 }
 
+/* RESPONSIVE CANVAS */
+
+function resizeCanvas() {
+
+    const ratio = window.devicePixelRatio || 1;
+
+    canvas.width = Math.round(canvas.clientWidth * ratio);
+    canvas.height = Math.round(canvas.clientHeight * ratio);
+
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+    drawGrid();
+
+}
+
+window.addEventListener("resize", resizeCanvas);
+
+if ("ResizeObserver" in window) {
+    new ResizeObserver(resizeCanvas).observe(canvas);
+}
+
+resizeCanvas();
+
+/* STATUS */
+
 function setStatus(message, active = false) {
+
     statusText.textContent = message;
 
     indicator.classList.toggle("active", active);
-    visualizer.classList.toggle("live", active);
+
+    listenButton.disabled = listening;
+    disconnectButton.disabled = !listening;
+
 }
+
+/* LISTEN LIVE */
 
 function listenLive() {
 
     if (listening) return;
+
+    const currentSession = ++session;
 
     listening = true;
 
@@ -337,15 +505,22 @@ function listenLive() {
     player.src = STREAM;
 
     player.play().catch(() => {
-        if (!listening) return;
+
+        if (!listening || currentSession !== session) return;
 
         listening = false;
 
         setStatus("CONNECTION FAILED");
+
     });
+
 }
 
+/* DISCONNECT */
+
 function disconnectRadio() {
+
+    session++;
 
     listening = false;
 
@@ -355,37 +530,69 @@ function disconnectRadio() {
 
     player.load();
 
-    setStatus("DISCONNECTED");
+    songTitle.textContent = "—";
+    artistName.textContent = "—";
+
+    drawGrid();
+
+    setStatus("OFF AIR");
+
 }
 
+/* AUDIO EVENTS */
+
 player.addEventListener("playing", () => {
+
     if (listening) {
-        setStatus("ON AIR — LIVE", true);
+
+        setStatus("ON AIR", true);
+
     }
+
 });
 
 player.addEventListener("waiting", () => {
+
     if (listening) {
+
         setStatus("BUFFERING...");
+
     }
+
 });
 
 player.addEventListener("error", () => {
+
     if (listening) {
+
         listening = false;
+
         setStatus("STATION UNAVAILABLE");
+
+        drawGrid();
+
     }
+
 });
 
 player.addEventListener("ended", () => {
+
     listening = false;
+
     setStatus("BROADCAST ENDED");
+
+    drawGrid();
+
 });
 
+/* VOLUME */
+
 volume.addEventListener("input", () => {
+
     player.volume = volume.value / 100;
 
     volumeValue.textContent = volume.value + "%";
+
 });
 
 </script>
