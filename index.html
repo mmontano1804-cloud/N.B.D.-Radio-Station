@@ -286,6 +286,46 @@ input[type="range"] {
     .logo-container .logo { max-height: 22vh; }
     .tagline { max-height: 5vh; }
 }
+
+/* N.B.D. SPECIAL MODES */
+
+#snowfall {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+#snowfall[hidden] {
+    display: none;
+}
+
+.snowflake {
+    position: absolute;
+    top: -20px;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 0 4px rgba(255,255,255,0.5);
+    animation: snow-fall linear infinite;
+}
+
+@keyframes snow-fall {
+    from {
+        transform: translate3d(0, -20px, 0);
+    }
+    to {
+        transform: translate3d(var(--drift), 110vh, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #snowfall {
+        display: none;
+    }
+}
+
+
 </style>
 
 </head>
@@ -379,6 +419,7 @@ input[type="range"] {
 
 </main>
 
+<div id="snowfall" aria-hidden="true" hidden></div>
 <script>
 
 /* STREAM ADDRESS — AUTOMATICALLY UPDATED BY HERMES */
@@ -774,6 +815,87 @@ volume.addEventListener("input", () => {
     volumeValue.textContent = volume.value + "%";
 
 });
+
+
+/* N.B.D. SPECIAL MODES */
+
+const MODE_URL = new URL("/mode.json", STREAM).href;
+const stationLogo = document.querySelector(".logo");
+const originalLogo = stationLogo.getAttribute("src");
+const snowfall = document.getElementById("snowfall");
+
+let currentMode = "normal";
+
+function startSnowfall() {
+    snowfall.replaceChildren();
+
+    const count = window.innerWidth < 600 ? 35 : 75;
+
+    for (let i = 0; i < count; i++) {
+        const flake = document.createElement("span");
+        const size = 2 + Math.random() * 5;
+
+        flake.className = "snowflake";
+        flake.style.left = Math.random() * 100 + "%";
+        flake.style.width = size + "px";
+        flake.style.height = size + "px";
+        flake.style.opacity = 0.3 + Math.random() * 0.7;
+        flake.style.animationDuration = 5 + Math.random() * 10 + "s";
+        flake.style.animationDelay = -Math.random() * 15 + "s";
+        flake.style.setProperty(
+            "--drift",
+            (Math.random() * 160 - 80) + "px"
+        );
+
+        snowfall.appendChild(flake);
+    }
+
+    snowfall.hidden = false;
+}
+
+function applySpecialMode(mode) {
+    mode = mode === "xmas" ? "xmas" : "normal";
+
+    if (mode === currentMode) return;
+
+    currentMode = mode;
+
+    if (mode === "xmas") {
+        stationLogo.src = "./nbd-xmas.webp";
+        startSnowfall();
+    } else {
+        stationLogo.src = originalLogo;
+        snowfall.hidden = true;
+        snowfall.replaceChildren();
+    }
+}
+
+async function refreshSpecialMode() {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5000);
+
+    try {
+        const response = await fetch(MODE_URL, {
+            cache: "no-store",
+            signal: controller.signal
+        });
+
+        if (!response.ok) throw new Error("Mode unavailable");
+
+        const data = await response.json();
+        applySpecialMode(data.mode);
+
+    } catch (error) {
+        applySpecialMode("normal");
+
+    } finally {
+        clearTimeout(timeout);
+        setTimeout(refreshSpecialMode, 2000);
+    }
+}
+
+refreshSpecialMode();
+
 
 </script>
 
